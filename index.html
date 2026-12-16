@@ -117,6 +117,7 @@
 
   /* challenges */
   .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px;margin-top:28px}
+  @media(min-width:700px){.cards.two{grid-template-columns:1fr 1fr}}
   .card{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:20px}
   .card .num{font:600 2rem var(--serif);color:var(--tule);line-height:1}
   .card h3{margin-top:6px}
@@ -601,6 +602,30 @@
     <div class="card"><h3>Report on a cycle</h3><p>The probability-based design piloted in 2015 already exists. Running it on a recurring cadence that spans wet and dry years would finally answer the 1993 question, and give AB 2875 a way to be measured.</p></div>
     <div class="card"><h3>Make room for other ways of knowing</h3><p>Include tribal knowledge, farmers' water management, and bird-use data. These are additional views of the same landscape, not competing claims.</p></div>
   </div>
+
+  <h3 id="datamodel" style="margin-top:48px">A shared data model: examples to borrow</h3>
+  <p class="narrow">No single schema solves this, but every piece has been built somewhere. The pattern is to store facts about each wetland once, give it a stable ID, and run each agency's definition as a query, instead of keeping a separate map per definition.</p>
+  <div class="cards two">
+    <div class="card"><h3>A ledger format</h3><p>The UN's ecosystem accounting standard (SEEA EA, 2021) records opening extent, additions, reductions, and closing extent for each ecosystem type, alongside a separate condition account. That is the 1993 ledger, already standardized.</p><div class="eg">Working example: Minnesota re-reads aerial imagery on 3,750 random one-square-mile plots and reported a net gain of about 43,000 acres for 2006–2020.</div></div>
+    <div class="card"><h3>Facts, not labels</h3><p>The federal wetland standard tags each polygon with attributes (water regime, soil, chemistry). Australia's national framework and Queensland's mapping go further: they store descriptive attributes and derive every classification from them by rule.</p><div class="eg">That makes Plate IV a set of queries, not a set of competing maps.</div></div>
+    <div class="card"><h3>One feature, many drawings</h3><p>The OGC hydrology feature standard (HY_Features) gives each water feature one identity, separate from its many representations. Geoconnex registers persistent web IDs for water features, and each producer keeps its own data.</p><div class="eg">An NWI polygon, a CARI polygon, a permit delineation, and a classifier output become four views of one feature.</div></div>
+    <div class="card"><h3>Records indexed to places</h3><p>EPA's WATERS system indexes monitoring sites, discharges, and assessment units from separate programs to the same hydrography features, so their data joins by location.</p><div class="eg">The same approach could tag every CIWQS order, Corps permit, CDFW agreement, and RIBITS credit to the CARI feature it affects.</div></div>
+  </div>
+  <p class="narrow" style="margin-top:24px">California already has the base map (CARI), a project registry with polygons (EcoAtlas Project Tracker), and the three-level framework (WRAMP). The missing piece is a published standard that links each permitted impact to its mitigation across agencies. A minimal shared model could look like this:</p>
+  <div class="table-scroll">
+  <table class="admin">
+    <thead><tr><th>Entity</th><th>Borrowed from</th><th>What it holds</th></tr></thead>
+    <tbody>
+      <tr><td>Aquatic feature</td><td>HY_Features, Geoconnex, CARI</td><td>A persistent ID and every representation of the feature (NWI, CARI, delineation, classifier output), each with its date and source</td></tr>
+      <tr><td>Attributes</td><td>Australian framework, Queensland, FGDC standard</td><td>Water regime, landform, salinity, vegetation, connectivity: facts, not labels</td></tr>
+      <tr><td>Definition</td><td>Plate IV</td><td>Each program's rules, run as a query over the attributes. Publishing these is the crosswalk.</td></tr>
+      <tr><td>Action</td><td>WATERS reach indexing, Project Tracker</td><td>A permit, mitigation, restoration, or conservation record, with each system's own ID (CIWQS, ORM, EPIMS, RIBITS) mapped to one project key</td></tr>
+      <tr><td>Change event</td><td>SEEA conversions</td><td>Acres, wetland type, permanent or temporary, polygon, and whether it is a loss or a gain, linked to a feature and an action</td></tr>
+      <tr><td>Account</td><td>SEEA extent account, Minnesota design</td><td>Opening, additions, reductions, and closing extent for each period and each definition, with error bounds from a probability sample</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="narrow" style="margin-top:16px">With a model like this, "net change since 1993 under the State Water Board definition" and "net change under the federal definition after Sackett" become two queries over the same data, not two competing studies.</p>
 </div></section>
 
 <section id="research"><div class="wrap">
@@ -673,6 +698,14 @@
     <li>San Francisco Estuary Institute (2024). <a href="https://sfei.org/sites/default/files/biblio_files/SDARI%20SOPv1.0.pdf">San Diego Aquatic Resource Inventory, Standard Operating Procedures v1.0</a>.</li>
     <li>Olofsson, P., Foody, G.M., Herold, M., Stehman, S.V., Woodcock, C.E., &amp; Wulder, M.A. (2014). Good practices for estimating area and assessing accuracy of land change. <em>Remote Sensing of Environment</em> 148, 42–57. <a href="https://doi.org/10.1016/j.rse.2014.02.015">doi:10.1016/j.rse.2014.02.015</a>.</li>
     <li>Stein, E.D., Fetscher, A.E., Clark, R.P., et al. (2009). <a href="https://bioone.org/journals/Wetlands/volume-29/issue-2/07-239.1/Validation-of-a-Wetland-Rapid-Assessment-Method--Use-of/10.1672/07-239.1.full">Validation of a wetland rapid assessment method: use of EPA's level 1-2-3 framework for method testing and refinement</a>. <em>Wetlands</em> 29(2), 648–665.</li>
+    <li>United Nations et al. (2021). <a href="https://seea.un.org/sites/seea.un.org/files/documents/EA/seea_ea_white_cover_final.pdf"><em>System of Environmental-Economic Accounting: Ecosystem Accounting</em></a> (extent and condition accounts).</li>
+    <li>Minnesota Department of Natural Resources. <a href="https://dnr.state.mn.us/wetlands/monitoring.html">Wetland Status and Trends Monitoring Program</a>; <a href="https://www.lrl.mn.gov/docs/2024/other/240033.pdf"><em>Status and Trends of Wetlands and Deepwater in Minnesota: 2006 to 2020</em></a> (2024).</li>
+    <li>Dixon, M.J.R., Loh, J., Davidson, N.C., Beltrame, C., Freeman, R., &amp; Walpole, M. (2016). Tracking global change in ecosystem area: the Wetland Extent Trends index. <em>Biological Conservation</em> 193, 27–35.</li>
+    <li>Federal Geographic Data Committee. <a href="https://fgdc.gov/standards/projects/wetlands">Classification of Wetlands and Deepwater Habitats of the United States</a> (FGDC-STD-004-2013) and <a href="https://www.fws.gov/rivers/sites/default/files/documents/FGDC-Wetlands-Mapping-Standard.pdf">Wetlands Mapping Standard</a> (FGDC-STD-015-2009).</li>
+    <li>Australian Government. <a href="https://www.agriculture.gov.au/sites/default/files/documents/ae-toolkit-module-2-anae-classification.pdf">Australian National Aquatic Ecosystem (ANAE) Classification Framework</a>; Queensland Government, <a href="https://wetlandinfo.des.qld.gov.au/wetlands/what-are-wetlands/definitions-classification/classification-systems-background/qld-wetland-classification">Queensland wetland classification</a> and <a href="https://wetlandinfo.des.qld.gov.au/wetlands/assessment/monitoring/current-and-future-monitoring/queensland-wetland-mapping.html">wetland mapping program</a>.</li>
+    <li>Open Geospatial Consortium (2018). <a href="https://docs.ogc.org/is/14-111r6/14-111r6.html">Surface Hydrology Features (HY_Features) Conceptual Model</a>, OGC 14-111r6.</li>
+    <li>U.S. Geological Survey. <a href="https://waterdata.usgs.gov/blog/nldi-geoconnex">The Network Linked Data Index and Geoconnex</a>; Internet of Water, geoconnex.us persistent identifier registry.</li>
+    <li>U.S. EPA. <a href="https://epa.gov/waterdata/geography-waters">The Geography of WATERS</a> (Reach Address Database linking program features to NHDPlus).</li>
   </ol>
   <p class="note"><strong>Fact-check status (December 2026).</strong> Dates, acreages, and quoted policy language were checked against the primary sources or official agency pages linked above. The 1998 and 2010 State of the State's Wetlands reports and the chaptered text of AB 2875 were read directly. The "Many eyes" and "Same acre" plates are illustrative simplifications, not legal determinations; the grid's "depends" calls for rice fields and ditches in particular could not be confirmed from the state Procedures' exclusion list.</p>
 </div></section>
