@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Many Eyes on the Marsh: A Story Atlas of California Wetland Status &amp; Trends</title>
+<meta name="description" content="A story atlas on why California has struggled to measure wetland status and trends, from the 1993 no-net-loss policy to today.">
+<style>
+  :root{
+    --ink:#1f2a24; --muted:#5b6a61; --paper:#f7f4ec; --card:#fffdf7; --rule:#ddd6c4;
+    --marsh:#4f7a4a; --marsh-d:#2f5130; --water:#3f7fa3; --water-l:#cfe3ee; --tule:#c9a96a; --mud:#9a8a76;
+    --policy:#7a4f9a; --law:#b5543a; --data:#3f7fa3; --resto:#4f7a4a;
+    --serif: "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --sans: -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--sans)}
+  a{color:var(--water)}
+  h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.2;margin:0 0 .5em}
+  h2{font-size:2rem}
+  h3{font-size:1.2rem}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+  .narrow{max-width:720px}
+  section{padding:72px 0;border-top:1px solid var(--rule)}
+  .plate{font:600 .75rem/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--marsh);margin-bottom:12px}
+  .lede{font-size:1.15rem;color:var(--muted)}
+  .note{font-size:.85rem;color:var(--muted)}
+
+  /* nav */
+  nav{position:sticky;top:0;z-index:20;background:rgba(247,244,236,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule)}
+  nav .wrap{display:flex;gap:18px;align-items:center;overflow-x:auto;white-space:nowrap;padding-top:10px;padding-bottom:10px;font-size:.85rem}
+  nav a{color:var(--muted);text-decoration:none}
+  nav a:hover{color:var(--ink)}
+  nav .brand{font-family:var(--serif);font-weight:600;color:var(--ink);margin-right:6px}
+
+  /* hero */
+  header.hero{padding:96px 0 64px;background:linear-gradient(180deg,#e7efe9 0%,var(--paper) 100%)}
+  header.hero h1{font-size:clamp(2.2rem,5vw,3.6rem);max-width:820px}
+  header.hero .sub{font-size:1.25rem;max-width:720px;color:var(--muted)}
+  .premise{margin-top:36px;max-width:760px;padding:20px 24px;background:var(--card);border-left:4px solid var(--marsh);border-radius:4px}
+  .premise p{margin:0}
+
+  /* loss bars */
+  .bars{margin:28px 0 8px;display:grid;gap:14px}
+  .bar-row{display:grid;grid-template-columns:170px 1fr;gap:14px;align-items:center}
+  .bar-label{font-size:.9rem;color:var(--muted);text-align:right}
+  .bar{height:34px;border-radius:3px;display:flex;align-items:center;padding-left:10px;color:#fff;font-weight:600;font-size:.9rem}
+  .bar.hist{background:var(--tule);width:100%}
+  .bar.now{background:var(--marsh);width:9%;min-width:120px;white-space:nowrap}
+
+  /* ledger */
+  .ledger{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;gap:10px;align-items:stretch;margin:32px 0 12px}
+  .ledger .op{align-self:center;font:600 1.8rem var(--serif);color:var(--muted)}
+  .term{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:16px}
+  .term b{display:block;font-family:var(--serif);font-size:1.15rem;margin-bottom:4px}
+  .term .who{font-size:.85rem;color:var(--muted)}
+  .term .status{margin-top:10px;font-size:.8rem;font-weight:600;padding:3px 8px;border-radius:20px;display:inline-block}
+  .s-red{background:#f4dcd3;color:#8a3a22}
+  .s-amb{background:#f3e7c9;color:#7a5a14}
+  .term.goal{background:#e7efe9;border-color:#bcd0bf}
+  @media (max-width:760px){.ledger{grid-template-columns:1fr}.ledger .op{text-align:center}}
+
+  /* lens */
+  .lens-btns{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 16px}
+  .lens-btns button{font:500 .9rem var(--sans);padding:8px 14px;border-radius:20px;border:1px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer}
+  .lens-btns button:hover{border-color:var(--marsh)}
+  .lens-btns button[aria-pressed="true"]{background:var(--marsh-d);border-color:var(--marsh-d);color:#fff}
+  .landscape{background:var(--card);border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+  .landscape svg{display:block;width:100%;height:auto}
+  .patch{transition:opacity .35s, filter .35s}
+  .patch.dim{opacity:.22;filter:grayscale(1)}
+  .tag{transition:opacity .3s}
+  .tag rect{fill:#fff;stroke:var(--marsh-d);stroke-width:1.2}
+  .tag text{font:600 12px var(--sans);fill:var(--marsh-d)}
+  .ptitle{font:600 12px var(--sans);fill:#44524a}
+  .lens-card{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid var(--rule)}
+  .lens-card div{padding:16px 18px;border-right:1px solid var(--rule)}
+  .lens-card div:last-child{border-right:0}
+  .lens-card h4{margin:0 0 6px;font:600 .72rem var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--marsh)}
+  .lens-card p{margin:0;font-size:.92rem}
+  @media (max-width:820px){.lens-card{grid-template-columns:1fr 1fr}.lens-card div:nth-child(2){border-right:0}.lens-card div{border-bottom:1px solid var(--rule)}}
+
+  /* matrix */
+  .matrix{width:100%;border-collapse:collapse;margin-top:24px;background:var(--card);font-size:.92rem}
+  .matrix th,.matrix td{padding:10px 8px;border-bottom:1px solid var(--rule);text-align:center;vertical-align:middle}
+  .matrix thead th{font-size:.78rem;font-weight:600;color:var(--muted);vertical-align:bottom}
+  .matrix thead th small{display:block;font-weight:400}
+  .matrix td:first-child,.matrix th:first-child{text-align:left}
+  .matrix td:first-child{font-weight:600}
+  .dot{display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid var(--marsh-d)}
+  .dot.y{background:var(--marsh-d)}
+  .dot.m{background:linear-gradient(90deg,var(--marsh-d) 50%,transparent 50%)}
+  .dot.n{background:transparent}
+  .dot.na{border-color:transparent}
+  .dot.na::after{content:"–";color:var(--muted);display:block;line-height:12px}
+  .legend{display:flex;gap:20px;flex-wrap:wrap;margin-top:12px;font-size:.85rem;color:var(--muted)}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .table-scroll{overflow-x:auto}
+
+  /* timeline */
+  .tl-legend{display:flex;gap:18px;flex-wrap:wrap;font-size:.85rem;margin:18px 0 28px}
+  .tl-legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+  .prologue{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin:16px 0 40px}
+  .pro{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:10px 12px;font-size:.85rem}
+  .pro b{font-family:var(--serif);font-size:1.05rem;display:block}
+  .timeline{position:relative;margin-left:8px;padding-left:34px;border-left:2px solid var(--rule)}
+  .ev{position:relative;margin:0 0 26px}
+  .ev::before{content:"";position:absolute;left:-43px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--c);border:3px solid var(--paper)}
+  .ev .yr{font:600 1.05rem var(--serif);color:var(--c)}
+  .ev h3{margin:2px 0 4px;font-size:1.1rem}
+  .ev p{margin:0;font-size:.95rem}
+  .ev .why{margin-top:6px;font-size:.86rem;color:var(--muted);font-style:italic}
+  .ev.big{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:16px 18px}
+  .ev.big::before{left:-43px;top:22px}
+  .c-policy{--c:var(--policy)} .c-law{--c:var(--law)} .c-data{--c:var(--data)} .c-resto{--c:var(--resto)}
+
+  /* challenges */
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px;margin-top:28px}
+  .card{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:20px}
+  .card .num{font:600 2rem var(--serif);color:var(--tule);line-height:1}
+  .card h3{margin-top:6px}
+  .card p{margin:0;font-size:.95rem}
+  .card .eg{margin-top:10px;font-size:.85rem;color:var(--muted);border-top:1px dashed var(--rule);padding-top:8px}
+
+  /* tiers */
+  .tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:24px}
+  .tier{border-radius:8px;padding:18px;color:#fff}
+  .tier p{margin:6px 0 0;font-size:.92rem}
+  .tier small{opacity:.85}
+  .t1{background:#5f8fa9}.t2{background:#4f7a4a}.t3{background:#6d5a3f}
+  @media (max-width:760px){.tiers{grid-template-columns:1fr}}
+
+
+  /* tool wave */
+  .trends{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}
+  @media (max-width:820px){.trends{grid-template-columns:1fr}}
+  .sorter{display:grid;grid-template-columns:1.3fr auto 1fr auto 1.1fr;gap:14px;align-items:center;margin:32px 0 8px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chips span{font-size:.78rem;padding:5px 10px;border-radius:14px;background:var(--card);border:1px solid var(--rule);color:var(--muted)}
+  .arrow{font:600 1.8rem var(--serif);color:var(--tule)}
+  .hub{background:var(--marsh-d);color:#fff;border-radius:10px;padding:18px;text-align:center}
+  .hub b{display:block;font-family:var(--serif);font-size:1.1rem;margin-bottom:4px}
+  .hub small{opacity:.85}
+  .outs{display:grid;gap:6px}
+  .outs span{font-size:.85rem;padding:8px 12px;border-radius:6px;background:#e7efe9;border:1px solid #bcd0bf;color:var(--marsh-d);font-weight:600}
+  @media (max-width:820px){.sorter{grid-template-columns:1fr}.arrow{text-align:center;transform:rotate(90deg)}}
+  .cta{margin-top:40px;background:var(--marsh-d);color:#fff;border-radius:12px;padding:32px}
+  .cta h3{color:#fff;font-size:1.6rem}
+  .cta .plate{color:#cfe0c9}
+  .cta p{max-width:780px}
+  .cta-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:18px}
+  @media (max-width:820px){.cta-grid{grid-template-columns:1fr}}
+  .cta h4{font:600 .78rem var(--sans);letter-spacing:.1em;text-transform:uppercase;color:#cfe0c9;margin:0 0 8px}
+  .cta ul,.cta ol{margin:0;padding-left:20px;font-size:.95rem}
+  .cta li{margin-bottom:8px}
+  .cta .needs{margin-top:22px;padding-top:16px;border-top:1px solid rgba(255,255,255,.25);font-size:.95rem}
+
+  .shift{width:100%;border-collapse:separate;border-spacing:4px;margin-top:18px;font-size:.88rem}
+  .shift th{font-size:.75rem;color:var(--muted);font-weight:600;text-align:left;padding:4px 6px}
+  .shift td{padding:8px 10px;border-radius:5px}
+  .shift td:first-child{font-weight:600;background:transparent;padding-left:0}
+  .p-fed{background:#2f5f8a;color:#fff}.p-easy{background:#8fb3d1;color:#12324d}.p-case{background:#cfe0ee;color:#12324d}
+  .p-state{background:#4f7a4a;color:#fff}.p-none{background:#e2ddd0;color:#5b6a61}
+  .churn{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+  .churn span{font-size:.8rem;padding:5px 10px;border-radius:14px;background:#f4dcd3;color:#8a3a22}
+  .examples{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+  @media (max-width:820px){.examples{grid-template-columns:1fr}}
+  .pull{font:italic 1.5rem/1.4 var(--serif);border-left:4px solid var(--tule);padding:4px 0 4px 20px;margin:32px 0;max-width:760px}
+  ol.sources{font-size:.85rem;color:var(--muted);padding-left:20px}
+  ol.sources li{margin-bottom:6px}
+  footer{padding:40px 0 80px;font-size:.85rem;color:var(--muted);border-top:1px solid var(--rule)}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <span class="brand">Many Eyes on the Marsh</span>
+  <a href="#lost">I · What was lost</a>
+  <a href="#promise">II · The promise</a>
+  <a href="#eyes">III · Many eyes</a>
+  <a href="#definitions">IV · Same acre</a>
+  <a href="#timeline">V · Timeline</a>
+  <a href="#ledger">VI · Why it won't add up</a>
+  <a href="#tools">VII · The tool wave</a>
+  <a href="#forward">VIII · Paths forward</a>
+  <a href="#sources">Sources</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <div class="plate">A story atlas · Draft</div>
+  <h1>Many Eyes on the Marsh</h1>
+  <p class="sub">Why California, more than three decades after committing to "no net loss" of wetlands, still struggles to say how many wetlands it has, and whether that number is going up or down.</p>
+  <div class="premise">
+    <p><strong>The premise.</strong> A wetland looks easy to recognize: wet ground, reeds, birds. But government reflects society, and society values wetlands for different things. One stretch of land and water can be <em>working land</em> to a farmer, <em>habitat</em> to a migratory bird group, an <em>easement</em> to a highway department, a <em>jurisdictional water</em> to a regulator, and a <em>cultural place</em> to a tribe. Each one defines it, measures it, and records it differently. That is the main reason wetland status and trends data are so hard to assemble.</p>
+  </div>
+</div></header>
+
+<!-- I -->
+<section id="lost"><div class="wrap">
+  <div class="plate">Plate I · Prologue</div>
+  <h2>What was lost before anyone was counting</h2>
+  <div class="narrow">
+    <p>Before the Gold Rush, California's Central Valley, Delta, and bay margins held one of the largest wetland complexes in North America. The federal Swamp Land Act of 1850 handed "swamp and overflowed" lands to the states so they could be drained and farmed. California received about 2 million acres, and drainage, levees, and reclamation followed for more than a century.</p>
+    <p>A 1990 U.S. Fish and Wildlife Service estimate found that California had lost about 91% of its wetlands between the 1780s and the 1980s, the highest percentage of any state.</p>
+  </div>
+  <div class="bars" role="img" aria-label="Estimated California wetland acres: about 5 million in the 1780s and about 454,000 in the mid-1980s">
+    <div class="bar-row"><div class="bar-label">1780s (estimated)</div><div class="bar hist">≈ 5,000,000 acres</div></div>
+    <div class="bar-row"><div class="bar-label">Mid-1980s</div><div class="bar now">≈ 454,000 acres</div></div>
+  </div>
+  <p class="note">Source: U.S. Fish &amp; Wildlife Service, <em>Wetlands Losses in the United States, 1780s to 1980s</em> (1990). The historical figure is a reconstruction. Even this starting number reflects one agency's definition and methods.</p>
+</div></section>
+
+<!-- II -->
+<section id="promise"><div class="wrap">
+  <div class="plate">Plate II · 1993</div>
+  <h2>A promise that depends on a ledger</h2>
+  <div class="narrow">
+    <p>On August 23, 1993, Governor Pete Wilson signed <strong>Executive Order W-59-93</strong>, the <em>California Wetlands Conservation Policy</em>. It followed the national "no net loss" goal adopted in the late 1980s. The order committed the state to ensure "no overall net loss" and to achieve a "long-term net gain in the quantity, quality, and permanence" of wetlands acreage and values.</p>
+    <p>It was a clear goal, and it is an accounting statement. "No net loss" can only be checked if someone keeps a ledger:</p>
+  </div>
+  <div class="ledger">
+    <div class="term"><b>Baseline</b><span class="who">How many acres, of what kind and condition, existed in 1993?</span><br><span class="status s-red">Never fully established</span></div>
+    <div class="op">−</div>
+    <div class="term"><b>Losses</b><span class="who">Permitted fill, unpermitted loss, drought, sea-level rise, conversion</span><br><span class="status s-amb">Scattered across agencies</span></div>
+    <div class="op">+</div>
+    <div class="term"><b>Gains</b><span class="who">Mitigation, voluntary restoration, managed and incidental wetlands</span><br><span class="status s-amb">Tracked by project, not by place</span></div>
+    <div class="op">=</div>
+    <div class="term goal"><b>Net change</b><span class="who">The number the policy promises</span><br><span class="status s-red">Last statewide tally: 1996–97</span></div>
+  </div>
+  <p class="note">Each term in this equation is kept, if at all, by different agencies using different definitions. The plates that follow explain why.</p>
+  <div class="cards" style="margin-top:20px">
+    <div class="card"><h3>The one time the ledger was balanced</h3><p>The first <em>State of the State's Wetlands</em> report (December 1998) found a net <em>gain</em> of 15,129 acres for 1996–97 and called California the first state to quantitatively show it had met no net loss. Losses (2,370 acres) came from Corps §404 permits, Fish and Game streambed agreements, and State Water Board §401 data.</p><div class="eg">By the report's own account, the data left out unreported and illegal fills, impacts to small seasonal wetlands under one acre, and any change in wetland type or quality.</div></div>
+    <div class="card"><h3>Two numbers, six times apart</h3><p>The 1990 federal estimate put California's remaining wetlands at about 454,000 acres. The state's second <em>State of the State's Wetlands</em> report (2010) estimated approximately 2.9 million acres, counting lakes, ponds, streams, and playas among its freshwater wetlands.</p><div class="eg">California didn't gain 2.4 million acres in 25 years. The two reports counted different things.</div></div>
+    <div class="card"><h3>Lost, or gained?</h3><p>In 1998 the state reported a net gain. In 2024 the Legislature found that since 1993 California "has continued to lose more wetland acres than it replaces."</p><div class="eg">Both are official findings. Neither comes from a repeated, statewide measurement of the wetlands themselves.</div></div>
+  </div>
+</div></section>
+
+<!-- III -->
+<section id="eyes"><div class="wrap">
+  <div class="plate">Plate III · Many eyes</div>
+  <h2>One landscape, many ways of seeing</h2>
+  <p class="narrow">Below is one imaginary transect, running from a highway to the bay. Pick a viewer to see which parts of it they notice, what they call those parts, and where (if anywhere) the information gets recorded.</p>
+
+  <div class="lens-btns" id="lensBtns" role="group" aria-label="Choose a viewer"></div>
+
+  <div class="landscape">
+    <svg viewBox="0 30 1000 255" role="img" aria-label="Illustrated transect: highway and roadside ditch, rice field, managed seasonal wetland, vernal pool grassland, willow slough, tidal marsh, and mudflat">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e4eef2"/><stop offset="1" stop-color="#f6f3ea"/></linearGradient>
+        <pattern id="rice" width="14" height="10" patternUnits="userSpaceOnUse"><rect width="14" height="10" fill="#9cc3d6"/><path d="M3 9 L3 4 M7 9 L7 3 M11 9 L11 5" stroke="#8a9a55" stroke-width="1.4"/></pattern>
+        <pattern id="grass" width="10" height="8" patternUnits="userSpaceOnUse"><rect width="10" height="8" fill="#dcc788"/><path d="M2 8 L3 3 M6 8 L7 2" stroke="#b79f5c" stroke-width="1"/></pattern>
+        <pattern id="pickle" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#7fa36a"/><circle cx="3" cy="3" r="1.4" fill="#5d8650"/></pattern>
+      </defs>
+      <rect width="1000" height="330" fill="url(#sky)"/>
+      <path d="M0 150 Q120 105 240 138 T520 128 T800 140 T1000 132 L1000 200 L0 200Z" fill="#cfd8c4" opacity=".7"/>
+      <rect y="200" width="1000" height="130" fill="#e9e2cf"/>
+
+      <!-- ditch / highway -->
+      <g class="patch" data-p="ditch">
+        <path d="M10 200 L40 176 L120 176 L150 200Z" fill="#b9b2a2"/>
+        <rect x="40" y="170" width="80" height="8" fill="#5c5c5c"/>
+        <path d="M48 174 h12 M72 174 h12 M96 174 h12" stroke="#f1e27a" stroke-width="1.5"/>
+        <path d="M150 200 Q160 214 172 200Z" fill="#7aa7b9"/>
+        <path d="M152 200 l3 -10 M162 202 l1 -12 M168 200 l3 -9" stroke="#6b8f4e" stroke-width="1.6"/>
+        <text class="ptitle" x="85" y="250" text-anchor="middle">Highway &amp;</text>
+        <text class="ptitle" x="85" y="265" text-anchor="middle">roadside ditch</text>
+      </g>
+      <!-- rice -->
+      <g class="patch" data-p="rice">
+        <rect x="180" y="196" width="150" height="10" fill="url(#rice)"/>
+        <rect x="180" y="193" width="150" height="4" fill="#bfa978"/>
+        <rect x="178" y="190" width="6" height="16" fill="#a8916a"/><rect x="326" y="190" width="6" height="16" fill="#a8916a"/>
+        <text class="ptitle" x="255" y="250" text-anchor="middle">Winter-flooded</text>
+        <text class="ptitle" x="255" y="265" text-anchor="middle">rice field</text>
+      </g>
+      <!-- managed -->
+      <g class="patch" data-p="managed">
+        <path d="M345 200 Q370 188 410 194 Q450 186 475 200Z" fill="#7fb0c6"/>
+        <g stroke="#5a7d3e" stroke-width="2"><path d="M360 198 l-2 -18 M364 198 l1 -22 M368 198 l3 -16"/><path d="M440 196 l-2 -20 M444 196 l1 -24 M449 196 l3 -17"/><path d="M405 196 l0 -14 M409 196 l2 -17"/></g>
+        <text class="ptitle" x="410" y="250" text-anchor="middle">Managed seasonal</text>
+        <text class="ptitle" x="410" y="265" text-anchor="middle">wetland (duck club)</text>
+      </g>
+      <!-- vernal -->
+      <g class="patch" data-p="vernal">
+        <rect x="490" y="194" width="120" height="10" fill="url(#grass)"/>
+        <ellipse cx="520" cy="200" rx="16" ry="4" fill="#8fbcd0"/>
+        <ellipse cx="575" cy="199" rx="22" ry="5" fill="#8fbcd0"/>
+        <circle cx="568" cy="195" r="1.6" fill="#e9d64f"/><circle cx="582" cy="195" r="1.6" fill="#e9d64f"/><circle cx="514" cy="196" r="1.6" fill="#f2f2f2"/>
+        <text class="ptitle" x="550" y="250" text-anchor="middle">Vernal pool</text>
+        <text class="ptitle" x="550" y="265" text-anchor="middle">grassland</text>
+      </g>
+      <!-- slough -->
+      <g class="patch" data-p="slough">
+        <path d="M625 200 Q660 216 700 200Z" fill="#4f8db0"/>
+        <circle cx="632" cy="178" r="14" fill="#86a55e"/><circle cx="646" cy="170" r="12" fill="#97b36b"/><rect x="636" y="182" width="3" height="18" fill="#6e5a3e"/>
+        <circle cx="700" cy="176" r="13" fill="#86a55e"/><circle cx="712" cy="182" r="10" fill="#97b36b"/><rect x="702" y="184" width="3" height="16" fill="#6e5a3e"/>
+        <text class="ptitle" x="668" y="250" text-anchor="middle">Willow slough</text>
+        <text class="ptitle" x="668" y="265" text-anchor="middle">(riparian)</text>
+      </g>
+      <!-- tidal -->
+      <g class="patch" data-p="tidal">
+        <rect x="730" y="196" width="140" height="10" fill="url(#pickle)"/>
+        <path d="M740 202 Q770 196 790 202 T840 200 T868 203" stroke="#5f9bbd" stroke-width="3" fill="none"/>
+        <text class="ptitle" x="800" y="250" text-anchor="middle">Tidal</text>
+        <text class="ptitle" x="800" y="265" text-anchor="middle">salt marsh</text>
+      </g>
+      <!-- mud -->
+      <g class="patch" data-p="mud">
+        <path d="M870 199 L1000 203 L1000 210 L870 206Z" fill="#a89782"/>
+        <path d="M940 204 L1000 205 L1000 215 L930 212Z" fill="#5f9bbd"/>
+        <path d="M892 196 l4 -4 l4 4 M915 197 l3 -3 l3 3" stroke="#555" stroke-width="1.2" fill="none"/>
+        <text class="ptitle" x="935" y="250" text-anchor="middle">Mudflat</text>
+        <text class="ptitle" x="935" y="265" text-anchor="middle">(no plants)</text>
+      </g>
+      <g id="tags"></g>
+    </svg>
+    <div class="lens-card" id="lensCard">
+      <div><h4>What they see</h4><p id="lc-see"></p></div>
+      <div><h4>What they count</h4><p id="lc-count"></p></div>
+      <div><h4>Where it's recorded</h4><p id="lc-ledger"></p></div>
+      <div><h4>Is it a "wetland"?</h4><p id="lc-wet"></p></div>
+    </div>
+  </div>
+  <p class="note" style="margin-top:12px">These are simplified, typical views. Real agencies and communities hold several of them at once. Mosquito and vector control districts (breeding sites) and flood agencies (floodplain storage, such as rice grown inside the Yolo Bypass) add still more.</p>
+</div></section>
+
+<!-- IV -->
+<section id="definitions"><div class="wrap">
+  <div class="plate">Plate IV · Same acre, many answers</div>
+  <h2>Is it a wetland? It depends on who's asking</h2>
+  <p class="narrow">Different laws ask different questions. The U.S. Fish and Wildlife Service's 1979 Cowardin classification, used for the National Wetlands Inventory maps, can count a place as a wetland on a single indicator. The Army Corps' 1987 manual requires all three: wetland hydrology, hydric soils, and wetland plants. After Supreme Court rulings in 2001, 2006, and 2023, federal law also requires a <em>legal</em> connection. California's 2019 State Wetland Definition requires hydrology and hydric substrate, and also counts places with no vegetation at all.</p>
+  <div class="table-scroll">
+  <table class="matrix">
+    <thead><tr>
+      <th>Place</th>
+      <th>USFWS / NWI<small>Cowardin, 1979</small></th>
+      <th>Corps manual<small>1987, three tests</small></th>
+      <th>Federal CWA<small>after Sackett, 2023</small></th>
+      <th>Coastal Commission<small>one indicator</small></th>
+      <th>State Water Board<small>2019 definition</small></th>
+      <th>USDA Swampbuster<small>farm programs</small></th>
+    </tr></thead>
+    <tbody id="matrixBody"></tbody>
+  </table>
+  </div>
+  <div class="legend">
+    <span><i class="dot y"></i> Generally counts</span>
+    <span><i class="dot m"></i> Depends on site facts</span>
+    <span><i class="dot n"></i> Generally not</span>
+    <span><i class="dot na"></i> Not applicable</span>
+  </div>
+  <p class="note">Illustrative only. Real determinations are made site by site, and the Coastal Commission column applies only within the coastal zone. The point is the pattern: the same acre can be counted by one program and excluded by another, so totals from different sources cannot simply be added together.</p>
+</div></section>
+
+<!-- V -->
+<section id="timeline"><div class="wrap">
+  <div class="plate">Plate V · Timeline</div>
+  <h2>Thirty-plus years of promises, rulings, and maps</h2>
+  <div class="tl-legend">
+    <span><i style="background:var(--policy)"></i>State policy</span>
+    <span><i style="background:var(--law)"></i>Federal law &amp; courts</span>
+    <span><i style="background:var(--data)"></i>Science &amp; data</span>
+    <span><i style="background:var(--resto)"></i>Restoration &amp; funding</span>
+  </div>
+
+  <h3>Before the promise</h3>
+  <div class="prologue">
+    <div class="pro"><b>1850</b>Swamp Land Act grants wetlands to states for reclamation</div>
+    <div class="pro"><b>1965</b>McAteer-Petris Act creates BCDC to stop filling San Francisco Bay</div>
+    <div class="pro"><b>1969</b>Porter-Cologne Act defines "waters of the state"</div>
+    <div class="pro"><b>1972</b>Clean Water Act §404 puts dredge and fill under federal permits</div>
+    <div class="pro"><b>1976</b>Coastal Act protects coastal wetlands under a one-indicator definition</div>
+    <div class="pro"><b>1979</b>USFWS publishes the Cowardin classification, basis of the NWI maps</div>
+    <div class="pro"><b>1985</b>"Swampbuster" ties farm benefits to wetland protection</div>
+    <div class="pro"><b>1986–88</b>Waterfowl plan and Central Valley Joint Venture frame wetlands as habitat</div>
+    <div class="pro"><b>1987</b>Corps Delineation Manual sets the three-test standard</div>
+    <div class="pro"><b>1988</b>National Wetlands Policy Forum recommends "no net loss"</div>
+  </div>
+
+  <div class="timeline">
+    <div class="ev big c-policy"><div class="yr">1993</div><h3>Executive Order W-59-93: "No overall net loss"</h3>
+      <p>Governor Wilson's California Wetlands Conservation Policy sets the goal of no net loss and long-term net gain. It creates an Interagency Task Force on Wetlands, co-chaired by the Resources Agency and Cal/EPA, and calls for work on a wetlands inventory, regulation, landowner incentives, and mitigation banking.</p>
+      <div class="why">The data gap begins here: the goal is measured in acres and values, but no statewide baseline exists to measure against.</div></div>
+
+    <div class="ev c-data"><div class="yr">1998</div><h3>The first (and only) statewide net-change tally</h3>
+      <p>The first <em>State of the State's Wetlands</em> report finds a net gain of 15,129 acres for 1996–97: 17,503 acres restored or created, minus 2,370 acres of losses taken from §404, §401, and streambed-alteration permits.</p>
+      <div class="why">The ledger balances only because it counts what is permitted and funded, not everything that is wet.</div></div>
+
+    <div class="ev c-resto"><div class="yr">1999</div><h3>Baylands Ecosystem Habitat Goals</h3>
+      <p>Scientists and agencies set a target of about 100,000 acres of tidal marsh around San Francisco Bay. It is a regional goal built on regional mapping.</p></div>
+
+    <div class="ev c-resto"><div class="yr">2000</div><h3>CALFED Record of Decision</h3>
+      <p>The Bay-Delta program commits to large-scale wetland and floodplain restoration. Progress is reported in program acres, separate from any regulatory ledger.</p></div>
+
+    <div class="ev c-law"><div class="yr">2001</div><h3><em>SWANCC</em> decision</h3>
+      <p>The Supreme Court rules that isolated, non-navigable waters can't be federally regulated just because migratory birds use them. Many vernal pools and playas lose federal coverage.</p>
+      <div class="why">For the data: the number of federally regulated wetland acres shrinks overnight, while the wetlands on the ground stay the same.</div></div>
+
+    <div class="ev c-policy"><div class="yr">2004</div><h3>State steps into the gap</h3>
+      <p>On May 4, the State Water Board adopts general waste discharge requirements (Order 2004-0004-DWQ) for fill of waters that are no longer federal, relying on Porter-Cologne.</p></div>
+
+    <div class="ev c-law"><div class="yr">2006</div><h3><em>Rapanos</em> decision</h3>
+      <p>A split Court produces competing tests (a "significant nexus" test and a "relatively permanent waters" test), leading to years of case-by-case jurisdictional calls.</p></div>
+
+    <div class="ev c-data"><div class="yr">2005–2013</div><h3>CRAM: measuring condition, not just acres</h3>
+      <p>The California Rapid Assessment Method, first calibrated statewide in 2005 and refined through version 6.1 in 2013, gives a standard way to score wetland condition in the field. It responds to the policy's "quality" goal, which acre counts can't capture.</p></div>
+
+    <div class="ev c-law"><div class="yr">2007</div><h3>Checking whether mitigation worked</h3>
+      <p>A State Water Board–funded study of §401 mitigation projects permitted from 1991 to 2002 finds about 42% had compliance problems, and that even compliant sites were often not in optimal ecological condition.</p></div>
+
+    <div class="ev c-law"><div class="yr">2008</div><h3>Federal Compensatory Mitigation Rule</h3>
+      <p>The Corps and EPA standardize mitigation banking and in-lieu fee programs. That year the Corps also issues an Arid West supplement to its manual, a reminder that a California wetland doesn't look like a Louisiana one.</p></div>
+
+    <div class="ev big c-data"><div class="yr">2010</div><h3>A blueprint for a real status-and-trends program</h3>
+      <p>The California Wetland Monitoring Workgroup, formed in 2009 under the Water Quality Monitoring Council, publishes the <em>Tenets of a State Wetland and Riparian Monitoring Program</em> (WRAMP). It uses a three-level approach: maps (Level 1), rapid condition assessment (Level 2), and intensive studies (Level 3). Tools follow, including the California Aquatic Resource Inventory (CARI), EcoAtlas, and Project Tracker.</p>
+      <div class="why">For the first time there is a design for the ledger. Funding and mandates to keep it current have lagged.</div></div>
+
+    <div class="ev c-data"><div class="yr">2010</div><h3>State of the State's Wetlands</h3>
+      <p>The Natural Resources Agency's second report estimates approximately 2.9 million acres of wetlands under a broad definition that includes lakes, ponds, and streams. It notes that only about 82% of the state's wetlands had been mapped by the National Wetlands Inventory, and it recommends a consistent statewide wetland definition and a common approach to mapping and classification.</p>
+      <div class="why">The State Water Board's 2019 definition answered the definition recommendation for Water Board programs; the statewide mapping and tracking recommendations remain partly open.</div></div>
+
+    <div class="ev c-data"><div class="yr">2012–15</div><h3>A statewide status-and-trends design, piloted</h3>
+      <p>Scientists working for the Wetland Monitoring Workgroup design a probability-based sampling program to estimate statewide extent and change, then pilot it. The pilot notes that the national U.S. Fish and Wildlife Service trend survey has only 257 plots in California, too few to report state trends.</p></div>
+
+    <div class="ev c-data"><div class="yr">2014</div><h3>SGMA adds a new view: groundwater-dependent ecosystems</h3>
+      <p>The Sustainable Groundwater Management Act asks local agencies to consider wetlands fed by groundwater. That is another definition, built for another purpose.</p></div>
+
+    <div class="ev c-resto"><div class="yr">2015–16</div><h3>California EcoRestore and Measure AA</h3>
+      <p>The state targets 30,000 acres of Delta habitat restoration, and Bay Area voters approve a parcel tax for bay wetland restoration. Gains grow, but they are counted program by program.</p></div>
+
+    <div class="ev c-policy"><div class="yr">2017</div><h3>Tribal beneficial uses</h3>
+      <p>The State Water Board adopts Tribal Tradition and Culture and Tribal Subsistence Fishing beneficial uses, formally recognizing a cultural way of valuing waters and wetlands.</p></div>
+
+    <div class="ev big c-policy"><div class="yr">2019</div><h3>State Wetland Definition &amp; Procedures</h3>
+      <p>After about a decade of work, the State Water Board adopts a single state definition of a wetland for Water Board programs (effective 2020). It explicitly includes wetlands without vegetation, so the state no longer depends on federal definitions.</p>
+      <div class="why">This gives one definition for one family of agencies. Other state agencies still use their own.</div></div>
+
+    <div class="ev c-law"><div class="yr">2020</div><h3>Navigable Waters Protection Rule</h3>
+      <p>A federal rule narrows "waters of the United States." A federal court vacates it in August 2021, and the definition keeps changing with each administration.</p></div>
+
+    <div class="ev c-resto"><div class="yr">2020–22</div><h3>30x30 and nature-based climate solutions</h3>
+      <p>Executive Order N-82-20 and the Pathways to 30x30 strategy present wetlands as carbon stores and climate buffers. Progress is tracked as "conserved" acres in CA Nature, yet another ledger.</p></div>
+
+    <div class="ev big c-law"><div class="yr">2023</div><h3><em>Sackett v. EPA</em></h3>
+      <p>The Supreme Court limits federal wetlands jurisdiction to wetlands with a continuous surface connection to relatively permanent waters. A large share of California's seasonal and isolated wetlands now depend entirely on state protection.</p>
+      <div class="why">Federal permit records become an even poorer stand-in for wetland loss: fill that once needed a federal permit may now leave no federal record at all.</div></div>
+
+    <div class="ev big c-policy"><div class="yr">2024</div><h3>No net loss becomes law: AB 2875</h3>
+      <p>Thirty-one years after the executive order, the California Wetlands Policy Act (Water Code §§16200–16201) writes the same goal into statute in response to Sackett. The findings say that since 1993 the state has kept losing more wetland acres than it replaces, and that the policy is "not measured on a permit-by-permit basis."</p>
+      <div class="why">The Act is a policy statement: it carries no appropriation and no inventory, tracking, or reporting requirement. If not permit by permit, the measurement still needs the ledger described in Plate II.</div></div>
+
+    <div class="ev c-law"><div class="yr">2025–26</div><h3>Another federal definition, still in proposal</h3>
+      <p>EPA and the Corps propose a revised "waters of the United States" rule in November 2025, then a supplemental proposal in September 2026 that would narrow it further. As of this draft, no final rule has been issued.</p></div>
+
+    <div class="ev big c-law"><div class="yr">Dec 2026</div><h3>Congress changes §404 and §401: BAAJA</h3>
+      <p>The Bipartisan American Affordability and Jobs Act (Public Law 119-155) treats fills into less than 2 acres of federal waters as having minimal effects for general permits, extends general permit terms, and narrows the scope of state §401 certification.</p>
+      <div class="why">Even federally protected wetlands become harder to track: more small fills move to general permits that leave thinner records, and the state's §401 view into federal permits narrows.</div></div>
+
+    <div class="ev big c-data"><div class="yr">Today</div><h3>Where things stand</h3>
+      <p>California has strong pieces: a no-net-loss statute, a state wetland definition, a condition method (CRAM), a statewide base map (CARI, version 3.3 released in 2026), a tested status-and-trends design, and a project tracker (EcoAtlas). What it still lacks is a recurring, statewide, definition-consistent report that answers the 1993 question: <em>Are we losing or gaining wetlands, and how healthy are they?</em></p></div>
+  </div>
+</div></section>
+
+<!-- VI -->
+<section id="ledger"><div class="wrap">
+  <div class="plate">Plate VI · The challenges</div>
+  <h2>Why the ledger won't add up</h2>
+  <p class="narrow">These problems are partly historical and partly current, and each one makes the others worse.</p>
+  <div class="cards">
+    <div class="card"><div class="num">1</div><h3>No starting line</h3><p>There was no statewide inventory in 1993. As late as 2010, the state reported that only about 82% of its wetlands had National Wetlands Inventory maps, and the national trend survey has too few California plots to fill the gap. National Wetlands Inventory maps for much of California were drawn from imagery of the 1980s or earlier and have been updated piecemeal since.</p><div class="eg">You can't measure net change without a baseline drawn the same way as today's map.</div></div>
+    <div class="card"><div class="num">2</div><h3>Too many definitions</h3><p>Cowardin, the Corps' three tests, the Coastal Commission, the State Water Board, Swampbuster, SGMA, and the bird habitat plans each draw the line in a different place.</p><div class="eg">Adding totals from different programs double-counts some acres and misses others.</div></div>
+    <div class="card"><div class="num">3</div><h3>Ledgers kept in separate books</h3><p>Losses show up in permit files held by the Corps, the Water Boards, CDFW, the Coastal Commission, BCDC, and local CEQA documents. Gains show up in grant reports and mitigation bank ledgers. Unpermitted loss rarely shows up anywhere.</p><div class="eg">Projects are tracked; places mostly aren't.</div></div>
+    <div class="card"><div class="num">4</div><h3>An acre isn't an acre</h3><p>The 1993 policy promised gains in <em>quality</em> and <em>permanence</em>, not just acreage. A new mitigation pond doesn't equal the old tidal marsh it replaced. A 2007 statewide study found about 42% of sampled mitigation projects had compliance problems, and many compliant sites weren't in optimal condition.</p><div class="eg">Condition data (CRAM) exist for samples, not for every acre.</div></div>
+    <div class="card"><div class="num">5</div><h3>Wetlands move and pulse</h3><p>Vernal pools vanish in drought years. Managed wetlands and rice fields are flooded on a schedule. Tidal marshes migrate, or drown, as the sea rises. A single snapshot can't tell a dry year from a lost wetland.</p><div class="eg">Trends need repeated measurements over the same hydrologic conditions.</div></div>
+    <div class="card"><div class="num">6</div><h3>Too small, too hidden</h3><p>Seeps, swales, and small vernal pools fall below map resolution. Forested wetlands are hidden under canopy. Many of the most threatened wetlands are the hardest to see from above.</p><div class="eg">Satellite, lidar, and machine learning help, but only once someone settles what they're looking for.</div></div>
+    <div class="card"><div class="num">7</div><h3>The jurisdiction pendulum</h3><p>Every change to the federal definition (2001, 2006, 2015, 2020, 2023, proposals in 2025 and 2026, and the BAAJA statute in December 2026) changes what gets permitted and recorded, but not what is wet.</p><div class="eg">A drop in federal permits can mean less regulation rather than less loss.</div></div>
+  </div>
+  <p class="pull">A wetland is where water and many different human interests overlap. Measuring it means first deciding whose question you're answering.</p>
+</div></section>
+
+<!-- VII -->
+<section id="tools"><div class="wrap">
+  <div class="plate">Plate VII · The tool wave</div>
+  <h2>A flood of new tools, and no one sorting them</h2>
+  <p class="narrow">Within a few years, three things changed at once. Together they make it possible, for the first time, to watch California's wetlands almost continuously. They also make it easy to produce many more wetland numbers that don't agree.</p>
+  <div class="trends">
+    <div class="card"><h3>Eyes in orbit, every few days</h3><p>Free Landsat and Sentinel imagery, including radar that sees through clouds, now covers the state every few days. Point Blue's Water Tracker maps open water across the Central Valley from Landsat and has been used to target The Nature Conservancy's BirdReturns payments to rice growers who flood fields for birds.</p></div>
+    <div class="card"><h3>Machine learning that learns the land</h3><p>Google's Dynamic World (2022) classifies every 10-meter pixel in near real time, including a "flooded vegetation" class. NASA and IBM released an open geospatial foundation model, Prithvi, in 2023. Google DeepMind's AlphaEarth Foundations (2025) condenses each pixel's year into an "embedding." DWR already maps California's fields with remote sensing each year, a sign that this approach is ready for statewide use.</p></div>
+    <div class="card"><h3>AI-assisted coding</h3><p>A web map, dashboard, or classifier that once took a team months can now be built in days. Every agency, university, nonprofit, and vendor can build its own wetland tool, and many are. (This atlas was drafted with an AI coding assistant.)</p></div>
+  </div>
+
+
+  <h3 style="margin-top:40px">Two tools on the table right now</h3>
+  <div class="examples">
+    <div class="card"><h3>Tennessee's Wetland Screening Tool</h3><p>Tennessee's environment department works with the vendor Skytec on a screening map that uses lidar elevation data and machine learning, trained on wetland boundaries from past regulatory reports, to predict where wetlands are likely at 3-meter resolution. A 2025 sole-source contract (up to about $2.3 million over three years) adds quarterly satellite change detection using Planet imagery, to flag new disturbance in potential wetlands.</p><div class="eg">The tool's own disclaimer says it doesn't confirm jurisdictional wetlands or delineate their boundaries. It's a screen, not a determination.</div></div>
+    <div class="card"><h3>EPIC's wetland data projects</h3><p>The Environmental Policy Innovation Center (EPIC) is a nonprofit working on several fronts. Its Wetlands Impact Tracker uses AI to read thousands of Corps public notices along the Gulf Coast and turn them into searchable impact data. It also builds dashboards that estimate how federal rule changes would affect wetland permitting, and it follows federal, state, and local protections as they change. A related group, the Lincoln Institute's Center for Geospatial Solutions, has released WetlandSense: an open 3-meter wetland-probability map, starting in Virginia, that overlays parcels and the state and local rules that apply.</p><div class="eg">These tools are built to track a policy landscape that keeps changing, which is the core problem.</div></div>
+  </div>
+
+  <h3 style="margin-top:40px">The biggest driver of change: the federal ground keeps moving</h3>
+  <p class="narrow">Wetland tools are being proposed because the rules keep changing. Since 2001, federal jurisdiction over wetlands has been redrawn by courts, rules, and now Congress:</p>
+  <div class="churn"><span>2001 SWANCC</span><span>2006 Rapanos</span><span>2015 Clean Water Rule</span><span>2020 Navigable Waters rule</span><span>2021 rule vacated</span><span>2023 Sackett + conforming rule</span><span>Nov 2025 proposed rule</span><span>Sept 2026 supplemental proposal</span><span>Dec 2026 BAAJA becomes law</span></div>
+  <p class="narrow">The newest change is a statute. The Bipartisan American Affordability and Jobs Act (BAAJA, Public Law 119-155, signed December 3, 2026) amends Clean Water Act §404 so that fills into less than 2 acres of federal waters are treated as having minimal effects for general permits. It also narrows the scope of state §401 certification, which has been the Water Boards' main lever over federal permits. Here is roughly how protection shifts for California:</p>
+  <div class="table-scroll">
+  <table class="shift">
+    <thead><tr><th>Feature</th><th>Before Sackett</th><th>After Sackett (2023)</th><th>After BAAJA (2026)</th><th>California layer</th></tr></thead>
+    <tbody>
+      <tr><td>Wetland touching a river (under 2 ac)</td><td class="p-fed">Federal §404 + state §401</td><td class="p-fed">Federal §404 + state §401</td><td class="p-easy">Federal, effects deemed minimal; narrower §401</td><td class="p-state">Waters of the state</td></tr>
+      <tr><td>Isolated vernal pool</td><td class="p-none">Generally not federal since 2001 (SWANCC)</td><td class="p-none">Not federal</td><td class="p-none">Not federal</td><td class="p-state">Waters of the state</td></tr>
+      <tr><td>Floodplain wetland, no surface link</td><td class="p-case">Federal case by case</td><td class="p-none">Not federal</td><td class="p-none">Not federal</td><td class="p-state">Waters of the state</td></tr>
+      <tr><td>Ephemeral channel</td><td class="p-case">Federal case by case</td><td class="p-none">Not federal</td><td class="p-none">Not federal</td><td class="p-state">Waters of the state</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">Schematic, not legal advice. "Waters of the state" means coverage under Porter-Cologne and the 2019 State Procedures, subject to their exclusions. Adapted from a Virginia and North Carolina comparison of the same features; in North Carolina, a 2023 state law means most non-federal wetlands get no state permit at all.</p>
+  <p class="narrow">For California, that makes the state layer the stable one. A tool that encodes federal jurisdiction has to be rebuilt every time Washington changes the rules. A tool that maps what is actually wet, tagged so each definition can be applied as a filter, stays useful.</p>
+
+  <h3 style="margin-top:40px">The risk: Plate IV, in pixels</h3>
+  <p class="narrow">Every tool contains a definition of a wetland, usually unstated. An "open water" tracker misses vegetated marsh. A "flooded vegetation" class doesn't match the Corps' three tests or the State Water Board's definition. Few tools report how accurate they are for California's hardest cases, such as vernal pools, alkali playas, and seasonal wetlands. Without someone to sort them, more tools add more numbers that can't be added together.</p>
+
+  <div class="sorter" role="img" aria-label="Many tools and data sources flow into one sorter and synthesis panel, which produces a registry, accuracy report cards, a definition crosswalk, and a statewide status-and-trends synthesis">
+    <div class="chips">
+      <span>State screening tools (e.g., Tennessee)</span><span>AI permit-notice trackers</span><span>Satellite open-water trackers</span><span>ML land-cover maps</span><span>Foundation-model embeddings</span><span>Lidar wetness models</span><span>Vendor wetland classifiers</span><span>University vernal pool models</span><span>NWI updates</span><span>CARI</span><span>Crop maps</span><span>Drone surveys</span><span>Tribal &amp; community observations</span><span>Permit &amp; mitigation records</span><span>CRAM scores</span>
+    </div>
+    <div class="arrow">→</div>
+    <div class="hub"><b>Sorter &amp; synthesis panel</b><small>California Water Quality Monitoring Council · California Wetland Monitoring Workgroup</small></div>
+    <div class="arrow">→</div>
+    <div class="outs">
+      <span>Registry of tools &amp; layers</span>
+      <span>Accuracy report cards</span>
+      <span>Definition crosswalk</span>
+      <span>Statewide status &amp; trends</span>
+    </div>
+  </div>
+
+  <div class="cta">
+    <div class="plate">Call to action</div>
+    <h3>Name one sorter: the Monitoring Council's Wetland Monitoring Workgroup</h3>
+    <p>The California Water Quality Monitoring Council, working through its California Wetland Monitoring Workgroup, should formally take on the job of sorting, testing, and synthesizing the state's wetland tools and data layers. It would not build yet another tool. It would decide, in the open, which tools are fit for which purpose, and combine them into one statewide picture.</p>
+    <div class="cta-grid">
+      <div>
+        <h4>Why this group</h4>
+        <ul>
+          <li><strong>It already has the mandate.</strong> Water Code §13181 directs the Council to review monitoring efforts and recommend actions to "reduce redundancies, inefficiencies, and inadequacies," building on existing programs rather than creating new ones.</li>
+          <li><strong>It already built the pieces.</strong> The Workgroup has guided the monitoring plan (WRAMP), CRAM, CARI, EcoAtlas, and the California Wetlands Portal (2010).</li>
+          <li><strong>It already has the table.</strong> Council members come from CalEPA and Natural Resources Agency departments, and the statute allows federal, local, academic, regulated-community, and citizen members: the many eyes of Plate III.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>What the panel would do</h4>
+        <ol>
+          <li><strong>Keep a registry</strong> of every proposed tool or layer: what it maps, which definition it approximates, resolution, date, and whether its code and data are open. Flag tools that encode federal jurisdiction, since they go stale with each court ruling, rule, or statute.</li>
+          <li><strong>Test against shared ground truth:</strong> field-delineated and CRAM-assessed sites, with accuracy reported by wetland type and region.</li>
+          <li><strong>Publish report cards</strong> that rate fitness for purpose, for example "good for rice-field flooding timing; not reliable for vernal pools."</li>
+          <li><strong>Synthesize</strong> vetted layers into CARI and a recurring statewide status-and-trends report that shows its uncertainty.</li>
+          <li><strong>Widen the table</strong> to include tribes (with tribal data sovereignty respected), agriculture, transportation, flood management, and bird conservation partners.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="needs"><strong>What it needs:</strong> a formal charge from the Council's member agencies, dedicated staff and stable funding, and a standing expectation that state-funded wetland mapping tools are registered and benchmarked through the panel.</div>
+  </div>
+  <p class="pull">We can map wetlands better than ever. The open question is who decides which maps to trust.</p>
+</div></section>
+
+<!-- VIII -->
+<section id="forward"><div class="wrap">
+  <div class="plate">Plate VIII · Paths forward</div>
+  <h2>Building a ledger that many eyes can share</h2>
+  <p class="narrow">Here is what the sorter would build and maintain. A shared accounting doesn't require everyone to adopt one definition. It requires a common base map that every definition can be applied to, consistent repeat measurement, and links between the separate ledgers.</p>
+  <div class="tiers">
+    <div class="tier t1"><small>Level 1</small><h3 style="color:#fff">Map it, again and again</h3><p>A statewide, regularly refreshed inventory (CARI plus satellite time series) tagged with attributes so each program's definition can be applied as a filter rather than redrawing the map.</p></div>
+    <div class="tier t2"><small>Level 2</small><h3 style="color:#fff">Score its condition</h3><p>Probability-based CRAM surveys that report condition statewide and by region, which addresses the "quality" half of the 1993 promise.</p></div>
+    <div class="tier t3"><small>Level 3</small><h3 style="color:#fff">Understand why</h3><p>Intensive sites that explain trends (sediment, salinity, hydrology, species) and calibrate the maps and scores.</p></div>
+  </div>
+  <div class="cards">
+    <div class="card"><h3>A crosswalk, not a single definition</h3><p>Publish how each program's definition maps onto shared inventory attributes, so any total can be traced back to the definition behind it.</p></div>
+    <div class="card"><h3>Track places, not just permits</h3><p>Link permit, mitigation, restoration, and conservation records to the same map features (as EcoAtlas Project Tracker does), so losses and gains cancel against the same acres.</p></div>
+    <div class="card"><h3>Report on a cycle</h3><p>The probability-based design piloted in 2015 already exists. Running it on a recurring cadence that spans wet and dry years would finally answer the 1993 question, and give AB 2875 a way to be measured.</p></div>
+    <div class="card"><h3>Make room for other ways of knowing</h3><p>Include tribal knowledge, farmers' water management, and bird-use data. These are additional views of the same landscape, not competing claims.</p></div>
+  </div>
+</div></section>
+
+<section id="sources"><div class="wrap narrow">
+  <div class="plate">Sources &amp; notes</div>
+  <h2>Sources</h2>
+  <ol class="sources">
+    <li>State of California, Executive Order W-59-93, <em>California Wetlands Conservation Policy</em> (Aug. 23, 1993). <a href="https://www.waterboards.ca.gov/water_issues/programs/cwa401/docs/wrapp2008/executive_order_w59_93.pdf">Copy hosted by the State Water Board</a>.</li>
+    <li>U.S. Fish &amp; Wildlife Service (1990). <em>Wetlands Losses in the United States, 1780s to 1980s.</em> <a href="https://archive.epa.gov/water/archive/web/pdf/wetlands-losses-in-the-united-states-1780s-to-1980s.pdf">PDF</a>.</li>
+    <li>California State Lands Commission. <a href="https://www.slc.ca.gov/land-types/swamp-overflow-lands/">Swamp &amp; Overflow Lands</a> (Swamp Land Act of 1850).</li>
+    <li>California Resources Agency &amp; Cal/EPA (December 1998). <em>The State of the State's Wetlands.</em> <a href="https://resources.ca.gov/CNRALegacyFiles/wetlands/wetlands.pdf">PDF</a>.</li>
+    <li>California Natural Resources Agency (2010). <em>State of the State's Wetlands: 10 Years of Challenges and Progress.</em> <a href="https://resources.ca.gov/CNRALegacyFiles/docs/SOSW_report_with_cover_memo_10182010.pdf">PDF</a>.</li>
+    <li>U.S. Fish &amp; Wildlife Service (1979). <em>Classification of Wetlands and Deepwater Habitats of the United States</em> (Cowardin system).</li>
+    <li>U.S. Army Corps of Engineers (1987). <em>Wetlands Delineation Manual</em>; (2008) <em>Regional Supplement: Arid West Region, Version 2.0</em>.</li>
+    <li>National Wetlands Policy Forum, The Conservation Foundation (1988). <em>Protecting America's Wetlands: An Action Agenda.</em></li>
+    <li>U.S. Fish &amp; Wildlife Service. <a href="https://fws.gov/partner/north-american-waterfowl-management-plan">North American Waterfowl Management Plan</a> (1986); Central Valley Joint Venture (est. 1988).</li>
+    <li>California Coastal Act of 1976; Cal. Code Regs., tit. 14, §13577(b). California Coastal Commission, <a href="https://documents.coastal.ca.gov/reports/2011/10/w4-10-2011.pdf">wetlands briefing (2011)</a> on the one-parameter definition.</li>
+    <li>Food Security Act of 1985, Title XII ("Swampbuster"); 7 C.F.R. part 12.</li>
+    <li><em>SWANCC v. U.S. Army Corps of Engineers</em>, 531 U.S. 159 (2001); <em>Rapanos v. United States</em>, 547 U.S. 715 (2006); <em>Sackett v. EPA</em>, 598 U.S. 651 (2023); <em>Pascua Yaqui Tribe v. EPA</em>, No. 4:20-cv-00266 (D. Ariz. Aug. 30, 2021).</li>
+    <li>State Water Resources Control Board, <a href="https://www.waterboards.ca.gov/board_decisions/adopted_orders/water_quality/2004/wqo/wqo2004-0004.pdf">Water Quality Order 2004-0004-DWQ</a> (May 4, 2004).</li>
+    <li>State Water Resources Control Board (2007). Evaluation of compensatory mitigation projects permitted under CWA §401, 1991–2002. <a href="https://cawaterlibrary.net/wp-content/uploads/2018/03/mitigation_finalreport_execsum081307.pdf">Executive summary</a>; <a href="https://www.waterboards.ca.gov/press_room/press_releases/2007/07_018.pdf">press release</a>.</li>
+    <li>U.S. Army Corps of Engineers &amp; U.S. EPA (2008). Compensatory Mitigation for Losses of Aquatic Resources; Final Rule.</li>
+    <li>California Wetland Monitoring Workgroup (2010). <a href="https://www.napawatersheds.org/documents/view/4374"><em>Tenets of a State Wetland and Riparian Monitoring Program</em></a>.</li>
+    <li>CRAM: <a href="https://www.waterboards.ca.gov/water_issues/programs/swamp/docs/factsheets/cram_factsheet.pdf">State Water Board fact sheet</a>; SFEI, <a href="https://sfei.org/cari">California Aquatic Resource Inventory (CARI)</a>.</li>
+    <li>Southern California Coastal Water Research Project (2012, 2015). Technical Reports 706 and 859, design and <a href="https://mlml.sjsu.edu/ccwg/wp-content/uploads/sites/23/2020/01/859_StatusAndTrendsDemo_FINAL.pdf">pilot of the California Wetland Status and Trends Program</a>.</li>
+    <li>Goals Project (1999; updated 2015). <em>Baylands Ecosystem Habitat Goals.</em> See also <a href="https://www.sfestuary.org/actions/action-10/">Estuary Blueprint Action 10</a>.</li>
+    <li>California Natural Resources Agency. <a href="https://resources.ca.gov/Initiatives/California-EcoRestore">California EcoRestore</a> (2015); <em>Pathways to 30x30</em> (2022); Executive Order N-82-20 (2020).</li>
+    <li>State Water Resources Control Board, <a href="https://waterboards.ca.gov/board_decisions/adopted_orders/resolutions/2017/rs2017_0027.pdf">Resolution 2017-0027</a> (May 2, 2017), tribal and subsistence fishing beneficial uses.</li>
+    <li>State Water Resources Control Board, <a href="https://www.waterboards.ca.gov/board_decisions/adopted_orders/resolutions/2019/rs2019_0015.pdf">Resolution 2019-0015</a> (Apr. 2, 2019) and <a href="https://water.waterboards.ca.gov/water_issues/programs/cwa401/docs/2021/procedures.pdf"><em>State Wetland Definition and Procedures</em></a> (effective May 28, 2020; revised 2021).</li>
+    <li>Assembly Bill 2875 (2024), Chapter 579, Statutes of 2024, California Wetlands Policy Act (Water Code §§16200–16201). <a href="https://leginfo.legislature.ca.gov/faces/billTextClient.xhtml?bill_id=202320240AB2875">Chaptered text</a>.</li>
+    <li>U.S. EPA &amp; Army, <a href="https://www.federalregister.gov/documents/2025/11/20/2025-20402/updated-definition-of-waters-of-the-united-states">Updated Definition of "Waters of the United States," proposed rule</a> (Nov. 20, 2025), and <a href="https://www.epa.gov/wotus">supplemental proposal</a> (Sept. 2026).</li>
+    <li>California Water Code §13181 (California Water Quality Monitoring Council; SB 1070, 2006). <a href="https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&amp;sectionNum=13181">Statute text</a>.</li>
+    <li>State Water Resources Control Board (2010). <a href="https://www.waterboards.ca.gov/press_room/press_releases/2010/wetlandsportal.pdf">Press release: California Wetlands Portal</a>.</li>
+    <li>Point Blue Conservation Science. <a href="https://data.pointblue.org/apps/autowater/">Water Tracker</a> (Central Valley open surface water from Landsat).</li>
+    <li>Dynamic World: near real-time global 10 m land use land cover mapping. <em>Scientific Data</em> 9, 251 (2022). <a href="https://www.nature.com/articles/s41597-022-01307-4">Article</a>.</li>
+    <li>NASA Earthdata (2023). <a href="https://www.earthdata.nasa.gov/news/blog/ibm-research-nasa-impact-release-open-source-geospatial-foundation-model-hugging-face">IBM and NASA release open-source geospatial foundation model (Prithvi)</a>.</li>
+    <li>Google DeepMind (2025). AlphaEarth Foundations; <a href="https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_SATELLITE_EMBEDDING_V1_ANNUAL">Satellite Embedding dataset</a>.</li>
+    <li>California Department of Water Resources. <a href="https://data.cnra.ca.gov/dataset/statewide-crop-mapping">Statewide Crop Mapping</a> (2014–present).</li>
+    <li>Tennessee Department of Environment and Conservation, <a href="https://experience.arcgis.com/experience/a7f5e5149e654b4f9ab5fa8a977d0fac">Tennessee Wetland Screening Tool 1.0</a>; <a href="https://www.capitol.tn.gov/Archives/Joint/committees/fiscal-review/contracts/2025/09-24-25/17.%20TDEC%20(Skytec,%20LLC)_Redacted.pdf">sole-source contract with Skytec, LLC</a> (Fiscal Review Committee, Sept. 24, 2025); Skytec, <a href="https://skytecllc.com/blog/leveraging-the-latest-geospatial-technologies-to-advance-wetland-identification/">project description</a>.</li>
+    <li>Environmental Policy Innovation Center (2024). <a href="https://www.policyinnovation.org/insights/wetlands-tracker">The Wetlands Impact Tracker</a>; see also EPIC's <a href="https://www.policyinnovation.org/search?q=wetlands">wetlands publications</a>, including its BAAJA fact sheet and WOTUS comment letters.</li>
+    <li>Center for Geospatial Solutions (Lincoln Institute of Land Policy) and Earth Genome. <a href="https://wetland-sense.vercel.app/">WetlandSense</a> (Virginia Northern Piedmont, updated Sept. 2026).</li>
+    <li>Bipartisan American Affordability and Jobs Act of 2026, H.R. 2347, Public Law 119-155 (Dec. 3, 2026). Congressional Research Service, <a href="https://www.everycrsreport.com/reports/R49492.html">R49492, Analysis of Clean Water Act Provisions</a>; <a href="https://www.whitehouse.gov/releases/2026/12/president-trump-signs-landmark-permitting-reform-to-cut-energy-bills-and-get-america-building-again/">White House signing release</a>.</li>
+  </ol>
+  <p class="note"><strong>Fact-check status (December 2026).</strong> Dates, acreages, and quoted policy language were checked against the primary sources or official agency pages linked above. The 1998 and 2010 State of the State's Wetlands reports and the chaptered text of AB 2875 were read directly. The "Many eyes" and "Same acre" plates are illustrative simplifications, not legal determinations; the grid's "depends" calls for rice fields and ditches in particular could not be confirmed from the state Procedures' exclusion list.</p>
+</div></section>
+
+<footer><div class="wrap">Many Eyes on the Marsh · A story atlas of California wetland status &amp; trends · Draft, December 2026</div></footer>
+
+<script>
+const PATCHES = [
+  {id:"ditch", x:85,  label:"Roadside ditch"},
+  {id:"rice", x:255, label:"Rice field"},
+  {id:"managed", x:410, label:"Managed wetland"},
+  {id:"vernal", x:550, label:"Vernal pool"},
+  {id:"slough", x:668, label:"Willow slough"},
+  {id:"tidal", x:800, label:"Tidal marsh"},
+  {id:"mud", x:935, label:"Mudflat"}
+];
+
+const LENSES = [
+  {key:"all", btn:"Just look",
+    see:"Water, mud, reeds, birds. To most of us, every patch on this transect looks like some kind of wetland.",
+    count:"Nothing yet. Choose a viewer above.",
+    ledger:"—",
+    wet:"It looks obvious. Now see how each viewer answers.",
+    names:{ditch:"",rice:"",managed:"",vernal:"",slough:"",tidal:"",mud:""}},
+  {key:"farmer", btn:"Rice grower",
+    see:"A farm. Winter flooding breaks down rice straw and draws ducks, and some growers are paid to keep fields wet for birds, but the field is first a business.",
+    count:"Acres planted, yield per acre, water delivered.",
+    ledger:"County agricultural commissioner crop reports; USDA acreage reports.",
+    wet:"Usually no. Federal rules generally agree: prior-converted cropland is excluded.",
+    names:{rice:"Working field",managed:"Neighbor's duck club",ditch:"Tailwater drain"}},
+  {key:"birds", btn:"Migratory bird joint venture",
+    see:"A stop on the Pacific Flyway. A flooded rice field and a natural marsh both feed millions of wintering ducks, geese, and shorebirds.",
+    count:"Flooded acres by month, food energy (duck-use-days), bird counts.",
+    ledger:"Central Valley Joint Venture implementation plan; waterbird surveys.",
+    wet:"Yes, if it's wet when the birds arrive. Timing matters more than soil type.",
+    names:{rice:"Winter foraging habitat",managed:"Core seasonal habitat",vernal:"Spring habitat",tidal:"Marsh habitat",mud:"Shorebird feeding flat"}},
+  {key:"highway", btn:"Highway department",
+    see:"A corridor. The roadside swale is drainage inside a right-of-way, and nearby wetlands are permitting costs to avoid, minimize, or offset.",
+    count:"Acres affected by a project; mitigation credits bought or built.",
+    ledger:"Project environmental documents; mitigation bank credit ledgers; advance mitigation programs.",
+    wet:"Whatever the permitting agencies decide, project by project.",
+    names:{ditch:"Right-of-way drainage",vernal:"Mitigation obligation",slough:"Bridge crossing permit"}},
+  {key:"corps", btn:"Federal regulator (CWA §404)",
+    see:"\"Waters of the United States.\" Since Sackett (2023), a wetland is federal only if it has a continuous surface connection to a relatively permanent water.",
+    count:"Acres delineated and authorized for fill; mitigation required.",
+    ledger:"Corps permit records, one project at a time.",
+    wet:"Three tests (hydrology, hydric soils, wetland plants) plus a legal connection test.",
+    names:{slough:"Relatively permanent water",tidal:"Jurisdictional wetland",mud:"Special aquatic site",managed:"Depends on connection"}},
+  {key:"water", btn:"State Water Boards",
+    see:"\"Waters of the state\" under Porter-Cologne, broader than federal waters. The 2019 State Wetland Definition counts wetlands even without plants.",
+    count:"Acres of dredge or fill permitted, beneficial uses protected, compensatory mitigation.",
+    ledger:"Permit records in CIWQS; condition data through CRAM and EcoAtlas.",
+    wet:"Wet long enough to make the upper soil anaerobic, with hydric substrate and either wetland plants or no vegetation.",
+    names:{ditch:"Depends",managed:"Wetland",vernal:"Waters of the state",slough:"Waters of the state",tidal:"Wetland",mud:"Unvegetated wetland"}},
+  {key:"cdfw", btn:"Fish & wildlife agency",
+    see:"Habitat for species. Changes to streambeds require notification under Fish & Game Code §1600, and vernal pools and marshes host listed species.",
+    count:"Habitat acres, species occurrences, lands managed.",
+    ledger:"Natural Diversity Database records; lake and streambed alteration agreements; wildlife area plans.",
+    wet:"Generally the broad Cowardin view: a single wetland indicator can be enough.",
+    names:{vernal:"Fairy shrimp habitat",slough:"Streambed & riparian (§1600)",managed:"Wildlife area unit",tidal:"Listed-species marsh"}},
+  {key:"tribe", btn:"California Native American tribes",
+    see:"A living cultural landscape: places for gathering tule, sedge, and willow, for fishing and ceremony, with relationships that predate any map.",
+    count:"Access, plant health, continuity of practice. Not acres.",
+    ledger:"Tribal knowledge; tribal beneficial uses in Water Board plans (adopted 2017).",
+    wet:"Asking whether it's a \"wetland\" may be the wrong question.",
+    names:{managed:"Ancestral marsh",vernal:"Seasonal gathering place",slough:"Basketry willow; fishing",tidal:"Tule & food plants"}},
+  {key:"climate", btn:"Climate & sea-level planner",
+    see:"Carbon storage and protection from rising seas. Marshes that have room to migrate upslope work as infrastructure.",
+    count:"Tons of carbon, sediment supply, acres of migration space.",
+    ledger:"30x30 tracking (CA Nature); Baylands Goals; sea-level rise adaptation plans.",
+    wet:"A wetland that can't move with the tide line won't last.",
+    names:{rice:"Subsidence-reversal crop",managed:"Land to rewet",tidal:"Blue-carbon sink",mud:"Sediment for marsh"}}
+];
+
+const btns = document.getElementById("lensBtns");
+const tagLayer = document.getElementById("tags");
+const NS = "http://www.w3.org/2000/svg";
+
+function setLens(key){
+  const L = LENSES.find(l=>l.key===key);
+  btns.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.k===key));
+  document.getElementById("lc-see").textContent = L.see;
+  document.getElementById("lc-count").textContent = L.count;
+  document.getElementById("lc-ledger").textContent = L.ledger;
+  document.getElementById("lc-wet").textContent = L.wet;
+  tagLayer.innerHTML = "";
+  PATCHES.forEach((p,i)=>{
+    const g = document.querySelector(`.patch[data-p="${p.id}"]`);
+    const seen = key==="all" || (p.id in L.names);
+    g.classList.toggle("dim", !seen);
+    const name = L.names[p.id];
+    if(name){
+      const y = (i % 2 === 0) ? 52 : 92;
+      const t = document.createElementNS(NS,"g"); t.setAttribute("class","tag");
+      const txt = document.createElementNS(NS,"text");
+      txt.setAttribute("x", p.x); txt.setAttribute("y", y+4); txt.setAttribute("text-anchor","middle");
+      txt.textContent = name;
+      t.appendChild(txt); tagLayer.appendChild(t);
+      const w = txt.getComputedTextLength() + 16;
+      const cx = Math.min(Math.max(p.x, w/2 + 4), 1000 - w/2 - 4);
+      txt.setAttribute("x", cx);
+      const r = document.createElementNS(NS,"rect");
+      r.setAttribute("x", cx - w/2); r.setAttribute("y", y-12); r.setAttribute("width", w); r.setAttribute("height", 22); r.setAttribute("rx", 11);
+      const ln = document.createElementNS(NS,"line");
+      ln.setAttribute("x1", p.x); ln.setAttribute("x2", p.x); ln.setAttribute("y1", y+10); ln.setAttribute("y2", 168);
+      ln.setAttribute("stroke","#2f5130"); ln.setAttribute("stroke-dasharray","3 3");
+      t.insertBefore(ln, txt); t.insertBefore(r, txt);
+    }
+  });
+}
+LENSES.forEach(l=>{
+  const b = document.createElement("button");
+  b.textContent = l.btn; b.dataset.k = l.key; b.onclick = ()=>setLens(l.key);
+  btns.appendChild(b);
+});
+setLens("all");
+
+// y = generally counts, m = depends, n = generally not, na = not applicable
+const MATRIX = [
+  ["Roadside ditch with cattails",       "m","m","n","m","m","na"],
+  ["Winter-flooded rice field",          "m","n","n","n","m","n"],
+  ["Managed seasonal wetland (duck club)","y","y","m","y","y","m"],
+  ["Isolated vernal pool",               "y","y","n","y","y","m"],
+  ["Willow-lined slough bank",           "y","y","y","y","y","na"],
+  ["Tidal salt marsh",                   "y","y","y","y","y","na"],
+  ["Unvegetated mudflat or playa",       "y","m","m","y","y","na"]
+];
+const TXT = {y:"Generally counts", m:"Depends on site facts", n:"Generally not", na:"Not applicable"};
+document.getElementById("matrixBody").innerHTML = MATRIX.map(r =>
+  `<tr><td>${r[0]}</td>${r.slice(1).map(v=>`<td><span class="dot ${v}" title="${TXT[v]}" aria-label="${TXT[v]}"></span></td>`).join("")}</tr>`
+).join("");
+</script>
+</body>
+</html>
